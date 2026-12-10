@@ -102,3 +102,5 @@ To see more intermediate results, check out `./checkpoints/`. The .pth file will
 
 ## Contact
 If you have any questions, please contact Shu Wang at [shu@fzu.edu.cn](shu@fzu.edu.cn) or Wenxi Liu at [wenxiliu@fzu.edu.cn](wenxiliu@fzu.edu.cn).
+
+For calibrated single-image Cell DIVE mosaics, see [the pilot workflow](celldive/README.md).

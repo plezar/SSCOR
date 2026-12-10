@@ -7,3 +7,8 @@ opencv-python
 Pillow
 matplotlib
 numpy
+scipy
+tifffile>=2024.7.2
+zarr>=2.14.2
+imagecodecs
+ipywidgets
