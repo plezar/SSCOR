@@ -4,6 +4,7 @@ Create a local run directory outside the fork. Use an OME-TIFF with a calibrated
 uint16 YX plane and a same-round DAPI image on the same stitched grid. Open
 `notebooks/celldive_review.ipynb` to inspect matched native crops and review pairs.
 The preview and sampling commands run without Torch or a GPU.
+Training and checkpoint reload use PyTorch 2 or later.
 
 The annotation JSON contains `vertical_x_um`, `horizontal_y_um` and
 `out_of_focus_boxes_um`, each initially an empty list. Use µm from the upper-left
