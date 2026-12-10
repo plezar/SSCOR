@@ -130,7 +130,7 @@ def run_review(args, slide, stack):
     for i, item in enumerate(plan['holdouts']):
         rect = g.box(item['box_um'], f'holdouts[{i}]')
         filename = f'holdout_{i:02}.png'
-        save_figure(comparison(slide, restored, item['label'], rect), review / filename)
+        save_figure(comparison(slide, restored, item['label'], rect, item.get('display_limits')), review / filename)
         index[filename] = item
     write_json(review / 'index.json', index)
 

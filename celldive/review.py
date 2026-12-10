@@ -91,13 +91,13 @@ def contact_sheet(samples, root):
             axis.imshow(patch, cmap='gray', vmin=low, vmax=high)
             axis.set_title(title)
             axis.axis('off')
-        ax_a.set_xlabel(str(row['blur_fraction']))
         if row['blur_fraction']:
-            ax_a.set_title(f'{uid} A · blur fractions {list(row["blur_fraction"].values())}')
+            fractions = ', '.join(f'{value:.0%}' for value in row['blur_fraction'].values())
+            ax_a.set_title(f'{uid} A · {row["status"]} · affected {fractions}')
     return figure
 
 
-def comparison(slide, restored, title, rect=None):
+def comparison(slide, restored, title, rect=None, limits=None):
     g = slide.geometry
     if restored.geometry != g:
         raise ValueError('Raw and corrected images must share the same geometry')
@@ -114,7 +114,9 @@ def comparison(slide, restored, title, rect=None):
             x = ((np.arange(width) + 0.5) * overview.shape[1] / width).astype(int)
             images.append(overview[np.ix_(y, x)])
         raw, corrected = images
-    limits = display_limits(raw)
+    limits = display_limits(raw) if limits is None else limits
+    if len(limits) != 2 or not np.isfinite(limits).all() or limits[0] >= limits[1]:
+        raise ValueError(f'{title} needs two increasing finite display limits')
     difference = corrected.astype(np.int32) - raw
     limit = max(1, np.percentile(np.abs(difference), 99.8))
     figure, axes = plt.subplots(1, 3, figsize=(15, 6), constrained_layout=True)

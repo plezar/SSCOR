@@ -53,6 +53,19 @@ def test_reference_avoids_box_edge_gap_and_holdouts():
         assert all(not rect.intersects(reserved) for rect in (affected, clean) for reserved in holdouts)
 
 
+def test_blur_only_overlapping_boxes_keep_all_labels():
+    g = Geometry(130, 83, 1, 1)
+    labels = annotations({'vertical_x_um': [], 'horizontal_y_um': [],
+                          'out_of_focus_boxes_um': [[52, 40, 59, 47], [55, 43, 61, 50]]}, g)
+    mask = BlockMask(np.ones((83, 130), dtype=bool), 1, g)
+    selected, _ = pairs(labels, g, mask, [], [], set(), 16)
+    assert selected and len({a for a, _, _ in selected}) == len(selected)
+    assert any(set(tags) == set(labels) for _, _, tags in selected)
+    for a, b, _ in selected:
+        assert not a.intersects(b)
+        assert all(not b.intersects(rect) for rect in labels.values())
+
+
 def test_identity_pyramid_round_trip_and_skip(tmp_path):
     source = tmp_path / 'odd.ome.tif'
     raw = np.random.default_rng(7).integers(0, 65536, (263, 577), dtype=np.uint16)

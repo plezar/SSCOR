@@ -12,6 +12,8 @@ corner. Blur boxes use `[x_min, y_min, x_max, y_max]`. The plan JSON accepts
 `box_um`), `exclusions_um` (rectangles covering rejected segments), and
 `box_roles` (e.g. `{"out_of_focus_boxes_um[0]": "review"}`).
 
+Holdouts can include optional paired `display_limits` in uint16 codes.
+
 Use the preview threshold option to propose DAPI-positive tissue. Inspect the
 proposal against both channels and the mosaic footprint. Use `BlockMask.save` to
 save the reviewed boolean grid and a separate skipped-field grid with the same
