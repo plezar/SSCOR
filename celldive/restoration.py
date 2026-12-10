@@ -1,4 +1,5 @@
 """Bounded overlap blending and pyramidal OME-TIFF export."""
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,6 +8,9 @@ import tifffile
 
 from .sampling import positions
 from .slide import Rect, Slide
+
+
+logger = logging.getLogger(__name__)
 
 
 def blend(slide, skip, intensity, predict, output, window=256, stride=128, batch_size=8):
@@ -47,6 +51,8 @@ def blend(slide, skip, intensity, predict, output, window=256, stride=128, batch
         result = intensity.decode(mean)
         result[~active] = raw[:count][~active]
         output[y:y + count] = result
+        if (row + 1) % 16 == 0 or row + 1 == len(ys):
+            logger.info('Restored %d of %d native rows', y + count, g.height)
         for accumulator in (sums, weights):
             accumulator[:height - count] = accumulator[count:]
             accumulator[height - count:] = 0

@@ -17,6 +17,11 @@ def seed_training(seed):
     torch.manual_seed(seed)
 
 
+def fork_revision():
+    return subprocess.check_output(
+        ['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[1], text=True).strip()
+
+
 def record_training(opt, directory):
     directory = Path(directory)
     manifest_path = Path(opt.dataroot).resolve() / 'manifest.json'
@@ -32,8 +37,7 @@ def record_training(opt, directory):
         'manifest': str(manifest_path), 'manifest_sha256': digest,
         'training_ids': [row['id'] for row in manifest['samples']
                          if row['split'] == 'train' and row['status'] == 'approved'],
-        'fork_revision': subprocess.check_output(
-            ['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[1], text=True).strip(),
+        'fork_revision': fork_revision(),
     })
 
 
@@ -44,7 +48,7 @@ def load_predictor(checkpoint, options, device):
     net = define_G(1, 1, options['ngf'], options['netG'], options['norm'],
                    not options['no_dropout'], options['init_type'], options['init_gain'])
     net.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
-    net.to(device).eval()
+    net.to(device, memory_format=torch.channels_last).eval()
 
     @torch.inference_mode()
     def predict(windows):

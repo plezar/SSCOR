@@ -1,6 +1,7 @@
 """CPU preview and sampling, generator restoration, and visual review."""
 import argparse
 from contextlib import ExitStack
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -99,7 +100,7 @@ def run_sample(args, slide):
 
 def run_restore(args, slide):
     from .restoration import restore
-    from .training import load_predictor
+    from .training import fork_revision, load_predictor
 
     skip = BlockMask.load(args.skip, slide.geometry)
     info = read_json(args.checkpoint.parent / 'training.json')
@@ -113,7 +114,8 @@ def run_restore(args, slide):
         'output': str(destination), 'passes': 1, 'intensity_floor': False,
         'window': 256, 'stride': 128, 'intensity': info['intensity'],
         'weights': 'positive separable triangular', 'skipped_pixels': 'copied exactly',
-        'checkpoint': str(args.checkpoint), 'fork_revision': info['fork_revision'],
+        'checkpoint': str(args.checkpoint), 'training_revision': info['fork_revision'],
+        'restoration_revision': fork_revision(),
     })
 
 
@@ -142,6 +144,7 @@ def record_paths(args, path):
 
 def main():
     args = parser().parse_args()
+    logging.basicConfig(level=logging.INFO, format='%(message)s')
     for key, value in vars(args).items():
         if isinstance(value, Path):
             setattr(args, key, value.resolve())
