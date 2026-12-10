@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import to_rgb
 from matplotlib.patches import Rectangle
 import numpy as np
 import tifffile
@@ -56,7 +57,16 @@ def preview(slide, dapi, config, tissue=None, skip=None, landmarks=(), holdouts=
     raw, context = slide.overview(), dapi.overview()
     figure, axes = plt.subplots(2, 1, figsize=(16, 13), constrained_layout=True)
     for axis, image, title in zip(axes, (raw, context), ('CD3e', 'Same-round DAPI')):
-        show(axis, image, g, title, display_limits(image))
+        extent = show(axis, image, g, title, display_limits(image)).get_extent()
+        for mask, color in ((tissue, 'lime'), (skip, 'magenta')):
+            if mask is not None:
+                h, w = image.shape
+                y = ((np.arange(h) + 0.5) * g.height / h).astype(int) // mask.block_size
+                x = ((np.arange(w) + 0.5) * g.width / w).astype(int) // mask.block_size
+                overlay = np.empty((h, w, 4), dtype=np.float32)
+                overlay[..., :3] = to_rgb(color)
+                overlay[..., 3] = 0.25 * mask.blocks[y[:, None], x]
+                axis.imshow(overlay, extent=extent, interpolation='nearest')
         for label, rect in annotations(config, g).items():
             if label.startswith(FIELDS[0]):
                 axis.axvline(rect.x0 * g.sx, color='orange', linewidth=0.8)
@@ -64,11 +74,6 @@ def preview(slide, dapi, config, tissue=None, skip=None, landmarks=(), holdouts=
                 axis.axhline(rect.y0 * g.sy, color='orange', linewidth=0.8)
             else:
                 outline(axis, g, rect, 'orange', label)
-        for mask, color in ((tissue, 'lime'), (skip, 'magenta')):
-            if mask is not None:
-                y, x = np.nonzero(mask.blocks)
-                axis.scatter((x + 0.5) * mask.block_size * g.sx,
-                             (y + 0.5) * mask.block_size * g.sy, s=0.3, c=color, alpha=0.4)
         for label, xy in landmarks:
             axis.plot(*xy, marker='+', color='cyan')
             axis.annotate(label, xy, color='cyan')
